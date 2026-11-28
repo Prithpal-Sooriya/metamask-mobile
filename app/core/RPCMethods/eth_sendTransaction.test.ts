@@ -322,7 +322,7 @@ describe('eth_sendTransaction', () => {
       },
     });
 
-    expect(spy).toBeCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('throws if transaction params contain an extraneous top-level key', async () => {

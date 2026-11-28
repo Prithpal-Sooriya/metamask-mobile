@@ -114,7 +114,7 @@ describe('BatchRPCManager', () => {
           index: testIndex,
           response: testResponse,
         });
-      }).toThrowError('RPC method notFoundId not found in chain');
+      }).toThrow('RPC method notFoundId not found in chain');
     });
   });
 

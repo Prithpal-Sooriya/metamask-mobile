@@ -380,9 +380,9 @@ describe('RPC Method - wallet_addEthereumChain', () => {
         ...otherOptions,
       });
 
-      expect(Engine.context.ApprovalController.clearRequests).toBeCalledTimes(
-        1,
-      );
+      expect(
+        Engine.context.ApprovalController.clearRequests,
+      ).toHaveBeenCalledTimes(1);
     });
   });
 

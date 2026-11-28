@@ -50,7 +50,7 @@ describe('Logger', () => {
       // TODO: Replace "any" with type
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await Logger.error(undefined as any);
-      expect(warn).toBeCalledWith('No error provided');
+      expect(warn).toHaveBeenCalledWith('No error provided');
     });
 
     it('skips captureException if metrics is opted out', async () => {
@@ -64,7 +64,7 @@ describe('Logger', () => {
       });
       const testError = new Error('testError');
       await Logger.error(testError);
-      expect(mockedCaptureException).not.toBeCalled();
+      expect(mockedCaptureException).not.toHaveBeenCalled();
     });
 
     it('calls captureException if metrics is opted in', async () => {
