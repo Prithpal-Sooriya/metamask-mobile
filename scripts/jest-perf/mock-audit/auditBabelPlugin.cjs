@@ -45,25 +45,6 @@ module.exports = function mockAuditPlugin({ types: t }) {
     );
   }
 
-  function automockFactory(nameNode) {
-    const mark = helperCall('mark', [t.cloneNode(nameNode)]);
-    const generate = t.callExpression(
-      t.memberExpression(
-        t.identifier('jest'),
-        t.identifier('createMockFromModule'),
-      ),
-      [t.cloneNode(nameNode)],
-    );
-    return t.functionExpression(
-      null,
-      [],
-      t.blockStatement([
-        t.expressionStatement(mark),
-        t.returnStatement(generate),
-      ]),
-    );
-  }
-
   return {
     visitor: {
       CallExpression(path, state) {
@@ -112,7 +93,7 @@ module.exports = function mockAuditPlugin({ types: t }) {
             ...args.slice(2),
           ];
         } else if (args.length === 1) {
-          newArgs = [nameArg, automockFactory(nameArg)];
+          newArgs = [nameArg];
         } else {
           return;
         }

@@ -11,16 +11,24 @@ const base = createTransformer({
 });
 
 const AUDIT_FLAG = /getJestObj|jest\s*\.\s*(mock|doMock)\s*\(/;
+const TEST_FILE = /\.(test|spec)\.[jt]sx?$/;
+
+function isTestFile(sourcePath) {
+  return (
+    !sourcePath.includes(`${path.sep}node_modules${path.sep}`) &&
+    TEST_FILE.test(sourcePath)
+  );
+}
 
 module.exports = {
   canInstrument: true,
   getCacheKey(sourceText, sourcePath, transformOptions) {
-    return `mock-audit-v1|${base.getCacheKey(sourceText, sourcePath, transformOptions)}`;
+    return `mock-audit-v3|${base.getCacheKey(sourceText, sourcePath, transformOptions)}`;
   },
   process(sourceText, sourcePath, transformOptions) {
     const result = base.process(sourceText, sourcePath, transformOptions);
     const code = typeof result === 'string' ? result : result.code;
-    if (!AUDIT_FLAG.test(code)) return result;
+    if (!AUDIT_FLAG.test(code) || !isTestFile(sourcePath)) return result;
     try {
       const audited = babel.transformSync(code, {
         babelrc: false,

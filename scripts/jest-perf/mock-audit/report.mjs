@@ -28,14 +28,17 @@ function aggregate(dir) {
     }
   }
   const all = [...byKey.values()];
-  const unused = all.filter((r) => !r.used).map((r) => `${r.file} :: ${r.name}`);
+  const unused = all
+    .filter((r) => !r.used && r.kind === 'factory')
+    .map((r) => `${r.file} :: ${r.name}`);
   unused.sort();
   const kinds = { factory: 0, automock: 0 };
   for (const r of all) kinds[r.kind] = (kinds[r.kind] ?? 0) + 1;
   const scopeOf = (r) =>
     r.file.includes('node_modules') || r.file.includes('testSetup') ? 'setup' : 'test';
   const unusedByScope = { setup: 0, test: 0 };
-  for (const r of all) if (!r.used) unusedByScope[scopeOf(r)] += 1;
+  for (const r of all)
+    if (!r.used && r.kind === 'factory') unusedByScope[scopeOf(r)] += 1;
   return {
     total: all.length,
     unusedCount: unused.length,
@@ -81,6 +84,7 @@ function main() {
   const out = [
     `total registrations: ${agg.total} (factory: ${agg.kinds.factory ?? 0}, automock: ${agg.kinds.automock ?? 0})`,
     `unused registrations: ${agg.unusedCount} (test files: ${agg.unusedByScope.test}, setup files: ${agg.unusedByScope.setup})`,
+    `automock registrations are counted but usage is not tracked (no factory to wrap); they are never flagged unused`,
     '',
     ...agg.unused,
   ].join('\n');

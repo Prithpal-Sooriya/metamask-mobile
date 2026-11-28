@@ -41,7 +41,7 @@ if [[ "$SHARD" == unit ]]; then
   CMD=(yarn test:unit --config="$ROOT/scripts/jest-perf/mock-audit/jest.config.unit.cjs" --shard=1/10 --maxWorkers=3 --workerIdleMemoryLimit=2GB --forceExit --silent --coverage=false --json --outputFile="$RESULT_JSON" --cacheDirectory=/tmp/jest-perf/mock-audit-cache)
   RUN_ENV=(NODE_OPTIONS=--max-old-space-size=12288)
 else
-  CMD=(yarn test:view:coverage --config="$ROOT/scripts/jest-perf/mock-audit/jest.config.view.cjs" --shard=6/6 --forceExit --silent --coverage=false --json --outputFile="$RESULT_JSON" --cacheDirectory=/tmp/jest-perf/mock-audit-cache)
+  CMD=(yarn jest -c "$ROOT/scripts/jest-perf/mock-audit/jest.config.view.cjs" --no-watchman --silent --coverage --testPathPattern='.*\.view(\..*)?\.test\.(ts|tsx|js|jsx)$' --shard=6/6 --forceExit --coverage=false --json --outputFile="$RESULT_JSON" --cacheDirectory=/tmp/jest-perf/mock-audit-cache)
   RUN_ENV=(TEST_OS=ios NODE_OPTIONS=--max-old-space-size=12288)
 fi
 
