@@ -19,7 +19,8 @@ function readLedger() {
     .readFileSync(LEDGER, 'utf8')
     .split('\n')
     .filter((l) => l.trim())
-    .map((l) => JSON.parse(l));
+    .map((l) => JSON.parse(l))
+    .filter((r) => !r.contaminated);
 }
 
 function median(values) {
