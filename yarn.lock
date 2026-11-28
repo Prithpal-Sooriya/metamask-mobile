@@ -15675,6 +15675,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native/jest-preset@patch:@react-native/jest-preset@npm%3A0.86.3#~/.yarn/patches/@react-native-jest-preset-npm-0.86.3-a51ef574ba.patch":
+  version: 0.86.3
+  resolution: "@react-native/jest-preset@patch:@react-native/jest-preset@npm%3A0.86.3#~/.yarn/patches/@react-native-jest-preset-npm-0.86.3-a51ef574ba.patch::version=0.86.3&hash=f25edd"
+  dependencies:
+    "@jest/create-cache-key-function": "npm:^29.7.0"
+    "@react-native/js-polyfills": "npm:0.86.3"
+    babel-jest: "npm:^29.7.0"
+    jest-environment-node: "npm:^29.7.0"
+    regenerator-runtime: "npm:^0.13.2"
+  peerDependencies:
+    react: ^19.2.3
+  checksum: 10/4cc4fcec68a61961de1b72d510837c8869ccbc925e07343dfe7831f6e87e882c11818a0927964cf8258b7250db37a5a462d69a5e1f20a39a081ca389854c5830
+  languageName: node
+  linkType: hard
+
 "@react-native/js-polyfills@npm:0.86.3":
   version: 0.86.3
   resolution: "@react-native/js-polyfills@npm:0.86.3"
@@ -39034,7 +39049,7 @@ __metadata:
     "@react-native-masked-view/masked-view": "npm:^0.3.1"
     "@react-native/babel-preset": "npm:0.86.3"
     "@react-native/eslint-config": "npm:0.86.3"
-    "@react-native/jest-preset": "npm:0.86.3"
+    "@react-native/jest-preset": "patch:@react-native/jest-preset@npm%3A0.86.3#~/.yarn/patches/@react-native-jest-preset-npm-0.86.3-a51ef574ba.patch"
     "@react-native/metro-config": "npm:0.86.3"
     "@react-native/typescript-config": "npm:0.86.3"
     "@react-navigation/bottom-tabs": "patch:@react-navigation/bottom-tabs@npm%3A7.18.14#~/.yarn/patches/@react-navigation-bottom-tabs-npm-7.18.14-df728dcd08.patch"
