@@ -214,6 +214,36 @@ const DEPENDENCIES_TO_TRANSPILE = [
   '@metamask/react-data-query',
 ];
 
+// X1 (Jest AOT mirror): when the mirror built by
+// `scripts/jest-perf/aot/build.mjs` is present under
+// node_modules/.cache/jest-aot, swap the babel-jest transform entries for the
+// thin AOT transformer (cheap content-hash cache key, serves pre-transformed
+// Babel output, falls back to babel-jest on any miss). The asset transformer
+// entry is untouched. Delete the mirror (or set JEST_AOT=0) to restore the
+// exact baseline behavior.
+/* eslint-disable no-undef, import-x/no-nodejs-modules -- CJS
+ * require/require.resolve and Node builtins inside a jest config file */
+const aotMirrorManifestExists = (() => {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    return fs.existsSync(
+      path.join(
+        __dirname,
+        'node_modules',
+        '.cache',
+        'jest-aot',
+        'manifest.json',
+      ),
+    );
+  } catch {
+    return false;
+  }
+})();
+const jsTransformEntry = aotMirrorManifestExists
+  ? require.resolve('./scripts/jest-perf/aot/transformer.cjs')
+  : ['babel-jest', { configFile: './babel.config.tests.js' }];
+
 const config = {
   // RN 0.85 removes the bundled 'react-native' Jest preset in favor of the
   // extracted '@react-native/jest-preset' package (functionally identical on
@@ -225,9 +255,9 @@ const config = {
     `node_modules/(?!(${DEPENDENCIES_TO_TRANSPILE.join('|')}))`,
   ],
   transform: {
-    '^.+\\.[jt]sx?$': ['babel-jest', { configFile: './babel.config.tests.js' }],
-    '^.+\\.cjs$': ['babel-jest', { configFile: './babel.config.tests.js' }],
-    '^.+\\.mjs$': ['babel-jest', { configFile: './babel.config.tests.js' }],
+    '^.+\\.[jt]sx?$': jsTransformEntry,
+    '^.+\\.cjs$': jsTransformEntry,
+    '^.+\\.mjs$': jsTransformEntry,
     '^.+\\.(png|jpg|jpeg|gif|webp|svg|mp4|riv|ttf|otf)$':
       '<rootDir>/app/util/test/assetFileTransformer.js',
   },

@@ -112,6 +112,8 @@
     "build:ios:pre-flask": "export METAMASK_BUILD_TYPE='flask' && ./scripts/build.sh ios flask --pre",
     "build:attribution": "./scripts/generate-attributions.sh",
     "test": "yarn test:unit",
+    "test:aot:build": "node scripts/jest-perf/aot/build.mjs unit && TEST_OS=ios node scripts/jest-perf/aot/build.mjs view",
+    "test:aot:parity": "node scripts/jest-perf/aot/parity.mjs && TEST_OS=ios node scripts/jest-perf/aot/parity.mjs",
     "test:unit": "jest ./app/ ./locales/ ./tests/**/*.test.ts .github/**/*.test.ts ./scripts/**/*.test.ts ./.yarn/plugins/**/*.test.ts --testPathIgnorePatterns='.*/tests/smoke-appium/.*\\.spec\\.(ts|tsx|js)$|.*/e2e/.*\\.spec\\.(ts|tsx|js)$|.*\\.integration\\.test\\.(ts|tsx|js|jsx)$|.*/tests/llm-workflow/.*\\.test\\.(ts|tsx|js)$|.*\\.view(\\..*)?\\.test\\.(ts|tsx|js|jsx)$'",
     "analytics:contract:check": "tsx scripts/analytics/typed-events/check-contract.ts",
     "analytics:contract:check:locked": "tsx scripts/analytics/typed-events/check-contract.ts --lock-file scripts/analytics/typed-events/contract.lock.json",
