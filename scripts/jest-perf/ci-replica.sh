@@ -123,6 +123,28 @@ pair() {
   trap - EXIT
 }
 
+stack_shard() {
+  local JOB=$1 N=$2
+  acquire_lock "ci-replica stack $JOB-$N"
+  trap release_lock EXIT
+  log_line "stack $JOB-$N start load=$(uptime | sed 's/.*load averages/load/')"
+  run_shard "$ROOT" ci-stack "$JOB" "$N"
+  log_line "stack $JOB-$N done load=$(uptime | sed 's/.*load averages/load/')"
+  release_lock
+  trap - EXIT
+}
+
+anchor_shard() {
+  local JOB=$1 N=$2
+  acquire_lock "ci-replica anchor $JOB-$N"
+  trap release_lock EXIT
+  log_line "anchor $JOB-$N start load=$(uptime | sed 's/.*load averages/load/')"
+  run_shard "$BASE_TREE" ci-anchor "$JOB" "$N"
+  log_line "anchor $JOB-$N done load=$(uptime | sed 's/.*load averages/load/')"
+  release_lock
+  trap - EXIT
+}
+
 yield_hold() {
   local GAP=${CI_YIELD:-90}
   echo "yielding lock for ${GAP}s"
@@ -258,6 +280,17 @@ case "${1:-}" in
     ;;
   run-base-cv)
     for N in $(seq "$2" "$3"); do base_shard cv "$N"; [[ "$N" != "$3" ]] && yield_hold; done
+    ;;
+  run-stack-unit)
+    for N in $(seq "$2" "$3"); do stack_shard unit "$N"; [[ "$N" != "$3" ]] && yield_hold; done
+    ;;
+  run-stack-cv)
+    for N in $(seq "$2" "$3"); do stack_shard cv "$N"; [[ "$N" != "$3" ]] && yield_hold; done
+    ;;
+  anchors)
+    anchor_shard unit 1
+    yield_hold
+    anchor_shard cv 6
     ;;
   cleanup)
     rm -rf /tmp/jest-perf/ci-ci-base-unit-*-cache /tmp/jest-perf/ci-ci-stack-unit-*-cache \
