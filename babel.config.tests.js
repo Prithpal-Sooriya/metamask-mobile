@@ -7,6 +7,33 @@ const baseConfig = require('./babel.config');
 // plugin name for both string and `[name, options]` forms — otherwise the global
 // inliner survives here and bakes env vars into every file at transform time,
 // defeating the per-file `exclude` list below (e.g. app/util/environment.ts).
+const eagerImports =
+  /^(react|react-native|react-native-reanimated|react-native-worklets|react-native-gesture-handler|react-native-get-random-values|react-native-url-polyfill|@ethersproject\/shims|reflect-metadata|i18n-js|@metamask\/native-utils)(\/|$)/;
+
+const lazyImports = (specifier) => 
+  !(
+    eagerImports.test(specifier) ||
+    /@testing-library\//.test(specifier) ||
+    /polyfill|shim/i.test(specifier) ||
+    /(^|\/)(app\/util\/test|util\/test|tests\/component-view|component-view|__mocks__|locales\/i18n|core\/Engine|store|deviceCapability|networkTierSnapshot|latencyStore)(\/|$)/.test(
+      specifier,
+    )
+  );
+
+const isExpoPreset = (preset) =>
+  (Array.isArray(preset) ? preset[0] : preset) === 'babel-preset-expo';
+
+const expoOptions = (() => {
+  const entry = baseConfig.presets.find(isExpoPreset);
+  return Array.isArray(entry) ? entry[1] : {};
+})();
+
+const newPresets = baseConfig.presets.map((preset) =>
+  isExpoPreset(preset)
+    ? ['babel-preset-expo', { ...expoOptions, lazyImports }]
+    : preset,
+);
+
 const newPlugins = baseConfig.plugins.filter((plugin) => {
   const name = Array.isArray(plugin) ? plugin[0] : plugin;
   return name !== 'transform-inline-environment-variables';
@@ -151,10 +178,18 @@ const newOverrides = [
     ],
     plugins: ['transform-inline-environment-variables'],
   },
+  {
+    test: (filename) =>
+      /\.(test|spec)\.[jt]sx?$/.test(filename) ||
+      /app\/util\/test\//.test(filename) ||
+      /app\/util\/deviceCapability\//.test(filename),
+    presets: [['babel-preset-expo', { ...expoOptions, lazyImports: false }]],
+  },
 ];
 
 module.exports = {
   ...baseConfig,
+  presets: newPresets,
   plugins: newPlugins,
   overrides: newOverrides,
 };
