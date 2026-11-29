@@ -87,7 +87,7 @@ function parseJestResult(resultJsonPath, outBase) {
 function main() {
   const args = readArgs(process.argv);
   if (args.exp === undefined) {
-    console.error('usage: ledger.mjs append --exp <exp> --combo <ids> --shard <shard> --mode <mode> --run <n> --wallSec <s> --peakRssMB <mb> --status <n> --resultJson <path> --commit <sha> [--unusedMocksNew <n>]');
+    console.error('usage: ledger.mjs append --exp <exp> --combo <ids> --shard <shard> --mode <mode> --run <n> --wallSec <s> --peakRssMB <mb> --status <n> --resultJson <path> --commit <sha> [--unusedMocksNew <n>] [--gateNa 1]');
     process.exit(2);
   }
   const rows = readLedger();
@@ -134,8 +134,11 @@ function main() {
   current.medianSec = round(median(groupWalls));
 
   const isBaseline = combo.join('+') === 'baseline';
+  const gateNa = args.gateNa === '1';
   const baselineRows = rows.filter((r) => r.combo.join('+') === 'baseline');
-  if (isBaseline) {
+  if (gateNa) {
+    current.gate = 'n/a';
+  } else if (isBaseline) {
     current.pctVsBaseline = 0;
     current.rssPctVsBaseline = 0;
     current.gate = 'baseline';

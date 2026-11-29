@@ -57,6 +57,7 @@ function main() {
     else if (row.gate === 'pass' || g.gate === 'pass') g.gate = 'pass';
     else if (row.gate === 'baseline') g.gate = 'baseline';
     else if (row.gate === 'pending-baseline') g.gate = 'pending-baseline';
+    else if (row.gate === 'n/a') g.gate = 'n/a';
   }
 
   const baselines = new Map();
