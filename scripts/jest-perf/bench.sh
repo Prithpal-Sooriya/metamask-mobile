@@ -11,6 +11,7 @@ SHARD=unit
 MODE=warm
 RUNS=1
 COMBO=""
+EXTRA_ENV=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -18,6 +19,7 @@ while [[ $# -gt 0 ]]; do
     --mode) MODE=$2; shift 2 ;;
     --runs) RUNS=$2; shift 2 ;;
     --combo) COMBO=$2; shift 2 ;;
+    --extra-env) EXTRA_ENV=$2; shift 2 ;;
     -*) echo "unknown flag: $1" >&2; exit 2 ;;
     *) [[ -z "$EXP" ]] || { echo "unexpected arg: $1" >&2; exit 2; }; EXP=$1; shift ;;
   esac
@@ -51,6 +53,9 @@ for run in $(seq 1 "$RUNS"); do
   else
     CMD=(yarn test:view:coverage --shard=6/6 --forceExit --silent --coverageReporters=json --json --outputFile="$RESULT_JSON" --cacheDirectory="$CACHE")
     RUN_ENV=(TEST_OS=ios NODE_OPTIONS=--max-old-space-size=12288)
+  fi
+  if [[ -n "$EXTRA_ENV" ]]; then
+    RUN_ENV+=("$EXTRA_ENV")
   fi
   if [[ "$MODE" == warm-nocov ]]; then
     CMD+=(--coverage=false)
@@ -104,6 +109,7 @@ for run in $(seq 1 "$RUNS"); do
     --resultJson "$RESULT_JSON" --commit "$COMMIT"
 
   if [[ -f "$ROOT/tests/coverage/coverage-final.json" && "$MODE" != warm-nocov ]]; then
+    cp "$ROOT/tests/coverage/coverage-final.json" "/tmp/jest-perf/coverage/$EXP-$SHARD-$MODE-$run.final.json"
     node "$ROOT/scripts/jest-perf/coverageTotals.mjs" "$ROOT/tests/coverage/coverage-final.json" \
       >"/tmp/jest-perf/coverage/$EXP-$SHARD-$MODE-$run.totals.json"
   fi

@@ -1,0 +1,13 @@
+diff --git a/build/index.js b/build/index.js
+--- a/build/index.js
++++ b/build/index.js
+@@ -309,6 +309,9 @@ class CoverageReporter extends _BaseReporter.default {
+     this._checkThreshold(map);
+   }
+   async _addUntestedFiles(testContexts) {
++    if (process.env.JEST_SKIP_UNTESTED_FILES === '1') {
++      return;
++    }
+     const files = [];
+     for (const context of testContexts) {
+       const config = context.config;
