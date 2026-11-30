@@ -27,11 +27,15 @@ jobs:
           node scripts/jest-perf/aot/build.mjs unit
           TEST_OS=ios node scripts/jest-perf/aot/build.mjs view
           echo "PERF_STEP aot-build $(( $(date +%s%3N) - start ))ms"
+          # upload-artifact cannot handle the ~20k-file mirror tree directly
+          # (Maximum call stack size exceeded), so ship it as a tarball.
+          tar -czf /tmp/aot-mirror.tar.gz -C node_modules/.cache jest-aot
+          du -h /tmp/aot-mirror.tar.gz
       - name: Upload AOT mirror
         uses: actions/upload-artifact@v7
         with:
           name: aot-mirror
-          path: node_modules/.cache/jest-aot
+          path: /tmp/aot-mirror.tar.gz
           retention-days: 7
           if-no-files-found: error
 
@@ -58,7 +62,13 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: aot-mirror
-          path: node_modules/.cache/jest-aot
+          path: /tmp
+      - name: Extract AOT mirror
+        run: |
+          start=$(date +%s%3N)
+          mkdir -p node_modules/.cache
+          tar -xzf /tmp/aot-mirror.tar.gz -C node_modules/.cache
+          echo "PERF_STEP aot-extract $(( $(date +%s%3N) - start ))ms"
       - name: Unit tests
         run: |
           start=$(date +%s%3N)
@@ -134,15 +144,16 @@ jobs:
       - name: Prepare results directory
         run: mkdir -p tests/results
       - name: Download AOT mirror
-        run: |
-          start=$(date +%s%3N)
-          mkdir -p node_modules/.cache/jest-aot
-          echo "PERF_STEP aot-download $(( $(date +%s%3N) - start ))ms prep"
-      - name: Download AOT mirror (artifact)
         uses: actions/download-artifact@v7
         with:
           name: aot-mirror
-          path: node_modules/.cache/jest-aot
+          path: /tmp
+      - name: Extract AOT mirror
+        run: |
+          start=$(date +%s%3N)
+          mkdir -p node_modules/.cache
+          tar -xzf /tmp/aot-mirror.tar.gz -C node_modules/.cache
+          echo "PERF_STEP aot-extract $(( $(date +%s%3N) - start ))ms"
       - name: Component view tests
         run: |
           start=$(date +%s%3N)
