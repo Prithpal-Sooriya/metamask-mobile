@@ -27,11 +27,6 @@ jobs:
           runner_provider: current
       - name: Prepare results directory
         run: mkdir -p tests/results
-      - name: AOT mirror build (unit)
-        run: |
-          start=$(date +%s%3N)
-          node scripts/jest-perf/aot/build.mjs unit
-          echo "PERF_STEP aot-unit-build $(( $(date +%s%3N) - start ))ms"
       - name: Unit tests
         run: |
           start=$(date +%s%3N)
@@ -44,6 +39,7 @@ jobs:
         env:
           NODE_OPTIONS: --max_old_space_size=12288
           JEST_SKIP_UNTESTED_FILES: 1
+          JEST_AOT: '0'
       - name: Untested-files side step
         if: ${{ always() }}
         run: |
@@ -104,13 +100,6 @@ jobs:
           runner_provider: current
       - name: Prepare results directory
         run: mkdir -p tests/results
-      - name: AOT mirror build (view)
-        run: |
-          start=$(date +%s%3N)
-          node scripts/jest-perf/aot/build.mjs view
-          echo "PERF_STEP aot-view-build $(( $(date +%s%3N) - start ))ms"
-        env:
-          TEST_OS: ios
       - name: Component view tests
         run: |
           start=$(date +%s%3N)
@@ -122,6 +111,7 @@ jobs:
           exit $status
         env:
           NODE_OPTIONS: --max-old-space-size=20480
+          JEST_AOT: '0'
       - name: Rename coverage report and extract test count for this shard
         if: ${{ always() }}
         shell: bash
