@@ -181,7 +181,7 @@ async function main() {
   const worker = new Worker(path.join(HERE, 'worker.cjs'), {
     forkOptions: {
       execArgv: [],
-      env: { ...process.env, AOT_BUILD_CONFIG: configPath },
+      env: { ...process.env, AOT_BUILD_CONFIG: configPath, JEST_WORKER_ID: '1' },
     },
     maxRetries: 0,
     numWorkers,
