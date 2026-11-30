@@ -27,3 +27,6 @@ PR body (concise, tables):
 5. Phased adoption plan, one step per PR, biggest and easiest win first: (1) X2 + overrides; (2) X13; (3) X9 + CI side step; (4) Jest 30 (14 matcher renames + 3 test fixes, ~20s/unit shard); (5) X1 AOT, only on bigger runners or with a shared build artifact; (6) CI-only: CV on 2 workers (−35 to −45% locally), duration-balanced shards (−10 to −20%).
 6. Rejected experiments, one line each: X3, X4, X5, X7, X10, X11 (V8 coverage; kept babel), X12, X14.
 Deliverable: done: PR <url>. Budget 2h. Never push to origin. Never mark the PR ready.
+
+## Checkpoints
+- 2026-11-30T<now>Z, pre-CP1, env ready: fresh worktree of origin/main (4a4e5261ea0), env files copied, YARN_NM_MODE=hardlinks-global install + setup:expo (termsOfUseContent.ts generated); bench tooling staged on scratch branch f4410250b8d (untracked on the PR branch).
