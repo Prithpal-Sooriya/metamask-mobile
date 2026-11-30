@@ -5,6 +5,47 @@ import mockClipboard from '@react-native-clipboard/clipboard/jest/clipboard-mock
 import { mockTheme } from '../theme';
 import base64js from 'base64-js';
 
+jest.mock('../../core/pinTslibHelpers', () => {
+  const actual = jest.requireActual('../../core/pinTslibHelpers');
+  const tslibHelpers = require('tslib');
+  const pinTslibHelpers = (target = globalThis) => {
+    if (target !== globalThis) {
+      actual.pinTslibHelpers(target);
+      return;
+    }
+    for (const [name, helper] of Object.entries({
+      __classPrivateFieldGet: tslibHelpers.__classPrivateFieldGet,
+      __classPrivateFieldSet: tslibHelpers.__classPrivateFieldSet,
+      __classPrivateFieldIn: tslibHelpers.__classPrivateFieldIn,
+    })) {
+      if (
+        Object.getOwnPropertyDescriptor(target, name)?.configurable === false
+      ) {
+        continue;
+      }
+      try {
+        Object.defineProperty(target, name, {
+          configurable: true,
+          get: () => helper,
+          set: () => undefined,
+        });
+      } catch {
+        // Jest 30 sandboxed globals may refuse redefinition; ignore.
+      }
+    }
+  };
+  return { pinTslibHelpers };
+});
+
+// Jest 30 forbids module requires between tests. BackgroundBridge tests
+// dereference the OpenRPC schema asynchronously, which loads this chain after
+// the test ends. Pre-load it so the async requires hit the module registry.
+require('@open-rpc/spec-types');
+require('@open-rpc/spec');
+require(
+  `${process.cwd()}/node_modules/@metamask/multichain-api-middleware/node_modules/@open-rpc/schema-utils-js/build/get-meta-schema-for-version.js`,
+);
+
 // Set up global polyfills for base64 functions
 global.base64FromArrayBuffer = base64js.fromByteArray;
 global.base64ToArrayBuffer = base64js.toByteArray;

@@ -8,7 +8,7 @@ const baseConfig = require('./babel.config');
 // inliner survives here and bakes env vars into every file at transform time,
 // defeating the per-file `exclude` list below (e.g. app/util/environment.ts).
 const eagerImports =
-  /^(react|react-native|react-native-reanimated|react-native-worklets|react-native-gesture-handler|react-native-get-random-values|react-native-url-polyfill|@ethersproject\/shims|reflect-metadata|i18n-js|@metamask\/native-utils)(\/|$)/;
+  /^(react|react-native|react-native-reanimated|react-native-worklets|react-native-gesture-handler|react-native-get-random-values|react-native-url-polyfill|@ethersproject\/shims|reflect-metadata|i18n-js|@metamask\/native-utils|@keystonehq\/ur-decoder|.*usePredictOrderPreview)(\/|$)/;
 
 const lazyImports = (specifier) => 
   !(
@@ -177,6 +177,17 @@ const newOverrides = [
       '.yarn/plugins/plugin-tooling-insight.test.ts',
     ],
     plugins: ['transform-inline-environment-variables'],
+  },
+  {
+    test: (filename) =>
+      /\/(app\/components\/Nav\/App\/(App|ControllerEventToastBridge|index)|app\/components\/UI\/Predict|app\/components\/UI\/QRHardware|app\/core\/Multichain|app\/components\/UI\/Rewards\/utils|app\/core\/SDKConnect|app\/core\/WalletConnect|app\/util\/support|app\/selectors\/featureFlagController)(\/|\.)/.test(
+        filename,
+      ) ||
+      /\/app\/core\/(AppStateEventListener|redux|AppConstants|processAttribution|DeeplinkManager|Analytics)\.tsx?$/.test(
+        filename,
+      ) ||
+      /\/tests\/component-view\//.test(filename),
+    presets: [['babel-preset-expo', { ...expoOptions, lazyImports: false }]],
   },
   {
     test: (filename) =>
