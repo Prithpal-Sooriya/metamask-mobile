@@ -180,9 +180,10 @@ const newOverrides = [
   },
   {
     test: (filename) =>
-      /\/(app\/components\/Nav\/App\/(App|ControllerEventToastBridge|index)|app\/components\/Nav\/Main|app\/components\/UI\/Predict|app\/components\/UI\/QRHardware|app\/core\/Multichain|app\/components\/UI\/Rewards\/utils|app\/core\/SDKConnect|app\/core\/WalletConnect|app\/util\/support|app\/util\/Logger|app\/components\/UI\/NetworkModal|app\/components\/UI\/Ramp\/Aggregator\/hooks|app\/lib\/ppom\/ppom-util|app\/selectors\/featureFlagController)(\/|\.)/.test(
+      /(app\/components\/Nav\/App\/(App|ControllerEventToastBridge|index)|app\/components\/Nav\/Main|app\/components\/UI\/Predict|app\/components\/UI\/PredictNext|app\/components\/UI\/QRHardware|app\/core\/Multichain|app\/components\/UI\/Rewards\/utils|app\/core\/SDKConnect|app\/core\/WalletConnect|app\/util\/support|app\/util\/Logger|app\/components\/UI\/NetworkModal|app\/components\/UI\/Ramp\/Aggregator\/hooks|app\/lib\/ppom\/ppom-util|app\/selectors\/featureFlagController)(\/|\.)/.test(
         filename,
       ) ||
+      /\/app\/component-library\/components\/Banners\/Banner(\/|\.)/.test(filename) ||
       /\/app\/core\/(AppStateEventListener|redux|AppConstants|processAttribution|DeeplinkManager|Analytics|RPCMethods\/networkChecker(\.util)?)\.tsx?$/.test(
         filename,
       ) ||
