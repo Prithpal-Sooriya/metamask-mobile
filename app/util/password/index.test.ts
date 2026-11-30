@@ -36,7 +36,7 @@ describe('getPasswordStrength', () => {
     }
   });
   it('should throw when password strength is unrecognized', () => {
-    expect(() => getPasswordStrengthWord(-1)).toThrow(
+    expect(() => getPasswordStrengthWord(-1)).toThrowError(
       UNRECOGNIZED_PASSWORD_STRENGTH,
     );
   });

@@ -115,7 +115,9 @@ describe('Global Network Utils', () => {
         undefined,
       );
 
-      expect(() => getGlobalEthQuery()).toThrow('No selected network client');
+      expect(() => getGlobalEthQuery()).toThrowError(
+        'No selected network client',
+      );
     });
   });
 });

@@ -670,13 +670,13 @@ describe('Quotes', () => {
         mockUseRampSDKValues.callbackBaseUrl,
       );
 
-      expect(mockNavigate).toHaveBeenCalledTimes(1);
+      expect(mockNavigate).toBeCalledTimes(1);
       expect(mockNavigate).toHaveBeenCalledWith(Routes.RAMP.CHECKOUT, {
         provider: mockCustomAction.buy.provider,
         customOrderId: 'test-order-id',
         url: 'https://test-url.on-ramp.metamask',
       });
-      expect(mockRenderInAppBrowser).not.toHaveBeenCalled();
+      expect(mockRenderInAppBrowser).not.toBeCalled();
     });
 
     it('calls renderInAppBrowser hook when pressing CTA in the iOSBrowser', async () => {
@@ -699,7 +699,7 @@ describe('Quotes', () => {
         'USD',
       );
 
-      expect(mockNavigate).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toBeCalled();
     });
   });
 
@@ -707,7 +707,7 @@ describe('Quotes', () => {
     const { mockedRecommendedQuote } = await simulateQuoteSelection(
       ProviderBuyFeatureBrowserEnum.AppBrowser,
     );
-    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toBeCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith(Routes.RAMP.CHECKOUT, {
       provider: mockedRecommendedQuote.provider,
       customOrderId: 'test-order-id',
@@ -1150,7 +1150,7 @@ describe('Quotes', () => {
     fireEvent.press(
       screen.getByRole('button', { name: 'Return to home screen' }),
     );
-    expect(mockPop).toHaveBeenCalledTimes(1);
+    expect(mockPop).toBeCalledTimes(1);
     act(() => {
       jest.useFakeTimers({ legacyFakeTimers: true });
     });
@@ -1175,7 +1175,7 @@ describe('Quotes', () => {
     };
     render(Quotes);
     fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-    expect(mockQueryGetQuotes).toHaveBeenCalledTimes(1);
+    expect(mockQueryGetQuotes).toBeCalledTimes(1);
     act(() => {
       jest.useFakeTimers({ legacyFakeTimers: true });
     });

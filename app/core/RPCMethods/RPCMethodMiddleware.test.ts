@@ -1736,7 +1736,7 @@ describe('getRpcMethodMiddleware', () => {
     it('should invoke validateRequest method', async () => {
       const spy = jest.spyOn(PPOMUtil, 'validateRequest');
       await sendRequest();
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toBeCalledTimes(1);
     });
   });
 
@@ -1789,7 +1789,7 @@ describe('getRpcMethodMiddleware', () => {
 
         await sendPersonalSignRequest(middlewareOptions);
 
-        expect(spy).toHaveBeenCalledTimes(1);
+        expect(spy).toBeCalledTimes(1);
         expect(spy.mock.calls[0][0].origin).toBeUndefined();
       },
     );
@@ -1799,7 +1799,7 @@ describe('getRpcMethodMiddleware', () => {
 
       await sendPersonalSignRequest({});
 
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toBeCalledTimes(1);
       expect(spy.mock.calls[0][0].origin).toBe('https://self-reported.example');
     });
   });
@@ -1897,7 +1897,7 @@ describe('getRpcMethodMiddleware', () => {
         );
 
         expect((response as JsonRpcFailure).error).toBeUndefined();
-        expect(spy).toHaveBeenCalledTimes(1);
+        expect(spy).toBeCalledTimes(1);
         expect(spy.mock.calls[0][0].origin).toBeUndefined();
       },
     );
@@ -1908,7 +1908,7 @@ describe('getRpcMethodMiddleware', () => {
       const response = await sendTransactionRequest({}, 'example.metamask.io');
 
       expect((response as JsonRpcFailure).error).toBeUndefined();
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toBeCalledTimes(1);
       expect(spy.mock.calls[0][0].origin).toBe('https://self-reported.example');
     });
   });

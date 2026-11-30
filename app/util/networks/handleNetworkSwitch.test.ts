@@ -111,10 +111,10 @@ describe('useHandleNetworkSwitch', () => {
 
     expect(
       mockEngine.context.MultichainNetworkController.setActiveNetwork,
-    ).not.toHaveBeenCalled();
+    ).not.toBeCalled();
     expect(
       mockEngine.context.NetworkController.setProviderType,
-    ).not.toHaveBeenCalled();
+    ).not.toBeCalled();
     expect(result).toBeUndefined();
   });
 
@@ -125,10 +125,10 @@ describe('useHandleNetworkSwitch', () => {
 
     expect(
       mockEngine.context.MultichainNetworkController.setActiveNetwork,
-    ).not.toHaveBeenCalled();
+    ).not.toBeCalled();
     expect(
       mockEngine.context.NetworkController.setProviderType,
-    ).not.toHaveBeenCalled();
+    ).not.toBeCalled();
     expect(result).toBeUndefined();
   });
 
@@ -139,10 +139,10 @@ describe('useHandleNetworkSwitch', () => {
 
     expect(
       mockEngine.context.MultichainNetworkController.setActiveNetwork,
-    ).toHaveBeenCalledWith('networkId1');
+    ).toBeCalledWith('networkId1');
     expect(
       mockEngine.context.NetworkController.setProviderType,
-    ).not.toHaveBeenCalled();
+    ).not.toBeCalled();
     expect(nickname).toBe('Testnet');
   });
 
@@ -153,10 +153,10 @@ describe('useHandleNetworkSwitch', () => {
 
     expect(
       mockEngine.context.NetworkController.setProviderType,
-    ).not.toHaveBeenCalledWith();
+    ).not.toBeCalledWith();
     expect(
       mockEngine.context.MultichainNetworkController.setActiveNetwork,
-    ).toHaveBeenCalled();
+    ).toBeCalled();
     expect(networkType).toBe(SEPOLIA);
   });
 });

@@ -188,7 +188,7 @@ describe('useAddressBalance', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
-    expect(mockGetERC20BalanceOf).toHaveBeenCalledTimes(1);
+    expect(mockGetERC20BalanceOf).toBeCalledTimes(1);
   });
 
   it('render balance if asset is undefined', () => {
@@ -221,7 +221,7 @@ describe('useAddressBalance', () => {
         wrapper: Wrapper,
       },
     );
-    expect(mockGetERC20BalanceOf).toHaveBeenCalledTimes(0);
+    expect(mockGetERC20BalanceOf).toBeCalledTimes(0);
     expect(res.result.current.addressBalance).toStrictEqual('0.0005 TST');
   });
 

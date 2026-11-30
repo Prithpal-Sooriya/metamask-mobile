@@ -1,13 +1,11 @@
 /* eslint-disable */
 // Mock for @nktkas/hyperliquid SDK
 
-// Jest maps SDK specifiers back to this mock, and Jest 30 routes Node's own
-// resolver through that mapping too, so address the public exchange entrypoint
-// by path instead.
-const path = process.getBuiltinModule('path');
-const hyperliquidExchangeEntrypoint = path.resolve(
-  __dirname,
-  '../../node_modules/@nktkas/hyperliquid/esm/api/exchange/mod.js',
+// Jest maps SDK specifiers back to this mock, so use Node's resolver to load
+// the real public exchange entrypoint.
+const { createRequire } = process.getBuiltinModule('module');
+const hyperliquidExchangeEntrypoint = createRequire(__filename).resolve(
+  '@nktkas/hyperliquid/api/exchange',
 );
 const { ApiRequestError } = jest.requireActual(hyperliquidExchangeEntrypoint);
 // The exchange entrypoint exports ApiRequestError but not its SDK base class.

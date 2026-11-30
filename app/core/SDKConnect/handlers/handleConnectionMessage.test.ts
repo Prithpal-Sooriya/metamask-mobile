@@ -321,7 +321,7 @@ describe('handleConnectionMessage', () => {
     it('should send error message using handleSendMessage on permission error', async () => {
       await handleConnectionMessage({ message, engine: Engine, connection });
 
-      expect(mockCheckPermissions).toHaveBeenCalledTimes(1);
+      expect(mockCheckPermissions).toBeCalledTimes(1);
 
       expect(mockHandleSendMessage).toHaveBeenCalledTimes(1);
       expect(mockHandleSendMessage).toHaveBeenCalledWith({

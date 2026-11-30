@@ -633,7 +633,7 @@ describe('SendTransaction View', () => {
     render(SendTransaction);
     const nextButton = screen.getByRole('button', { name: 'Next' });
     fireEvent.press(nextButton);
-    expect(mockAddTransaction).toHaveBeenCalledTimes(1);
+    expect(mockAddTransaction).toBeCalledTimes(1);
     expect(mockAddTransaction.mock.calls).toMatchInlineSnapshot(`
       [
         [
@@ -680,7 +680,7 @@ describe('SendTransaction View', () => {
     render(SendTransaction);
     const nextButton = screen.getByRole('button', { name: 'Next' });
     fireEvent.press(nextButton);
-    expect(mockAddTransaction).toHaveBeenCalledTimes(1);
+    expect(mockAddTransaction).toBeCalledTimes(1);
     expect(mockAddTransaction.mock.calls).toMatchInlineSnapshot(`
       [
         [
@@ -737,7 +737,7 @@ describe('SendTransaction View', () => {
     }));
 
     await act(async () => fireEvent.press(nextButton));
-    expect(mockDispatch).toHaveBeenCalledTimes(1);
+    expect(mockDispatch).toBeCalledTimes(1);
     expect(mockDispatch.mock.calls).toMatchInlineSnapshot(`
       [
         [

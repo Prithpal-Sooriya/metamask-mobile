@@ -521,7 +521,7 @@ describe('BuildQuote View', () => {
     fireEvent.press(
       screen.getByRole('button', { name: 'Return to home screen' }),
     );
-    expect(mockPop).toHaveBeenCalledTimes(1);
+    expect(mockPop).toBeCalledTimes(1);
 
     mockPop.mockReset();
 
@@ -535,7 +535,7 @@ describe('BuildQuote View', () => {
     fireEvent.press(
       screen.getByRole('button', { name: 'Return to home screen' }),
     );
-    expect(mockPop).toHaveBeenCalledTimes(1);
+    expect(mockPop).toBeCalledTimes(1);
   });
 
   it('calls setIntent when params have intent', () => {
@@ -676,7 +676,7 @@ describe('BuildQuote View', () => {
       };
       render(BuildQuote);
       fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-      expect(mockQueryGetCountries).toHaveBeenCalledTimes(1);
+      expect(mockQueryGetCountries).toBeCalledTimes(1);
     });
 
     it('navigates to region selector modal when region button is pressed', async () => {
@@ -756,7 +756,7 @@ describe('BuildQuote View', () => {
       };
       render(BuildQuote);
       fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-      expect(mockGetCryptoCurrencies).toHaveBeenCalledTimes(1);
+      expect(mockGetCryptoCurrencies).toBeCalledTimes(1);
     });
 
     it('navigates to token select modal when pressing asset selector', () => {
@@ -821,7 +821,7 @@ describe('BuildQuote View', () => {
       };
       render(BuildQuote);
       fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-      expect(mockQueryGetPaymentMethods).toHaveBeenCalledTimes(1);
+      expect(mockQueryGetPaymentMethods).toBeCalledTimes(1);
     });
 
     it('navigates to payment method selector when payment method button is pressed', () => {
@@ -877,7 +877,7 @@ describe('BuildQuote View', () => {
       };
       render(BuildQuote);
       fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-      expect(mockGetFiatCurrencies).toHaveBeenCalledTimes(1);
+      expect(mockGetFiatCurrencies).toBeCalledTimes(1);
     });
 
     it('navigates to fiat select modal when pressing fiat selector', () => {
