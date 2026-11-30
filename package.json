@@ -347,7 +347,8 @@
     "@open-rpc/server-js@npm:1.9.3/body-parser": "1.20.9",
     "express@npm:4.22.2/body-parser": "1.20.9",
     "mockttp@npm:3.15.2/body-parser": "1.20.9",
-    "@jest/reporters@npm:30.5.2": "patch:@jest/reporters@npm%3A30.5.2#~/.yarn/patches/@jest-reporters-npm-30.5.2-2561cd7a09.patch"
+    "@jest/reporters@npm:30.5.2": "patch:@jest/reporters@npm%3A30.5.2#~/.yarn/patches/@jest-reporters-npm-30.5.2-2561cd7a09.patch",
+    "@jest/snapshot-utils@npm:30.5.1": "patch:@jest/snapshot-utils@npm%3A30.5.1#~/.yarn/patches/@jest-snapshot-utils-npm-30.5.1-1f2a3b4c5d.patch"
   },
   "dependencies": {
     "@braze/react-native-sdk": "23.0.0",
@@ -907,6 +908,7 @@
   "lavamoat": {
     "allowScripts": {
       "$root$": false,
+      "jest>@jest/core>jest-haste-map>@parcel/watcher": false,
       "ethereumjs-abi>ethereumjs-util>ethereum-cryptography>keccak": true,
       "@sentry/react-native>@sentry/bundler-plugins>@sentry/cli": true,
       "@sentry/react-native>@sentry/cli": true,

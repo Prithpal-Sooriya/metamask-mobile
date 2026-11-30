@@ -1,0 +1,239 @@
+name: Jest perf
+
+on:
+  push:
+    branches:
+      - 'perf/fork-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit tests (${{ matrix.shard }})
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-ci-js-deps
+        with:
+          runner_provider: current
+      - name: Prepare results directory
+        run: mkdir -p tests/results
+      - name: AOT mirror build (unit)
+        run: |
+          start=$(date +%s%3N)
+          node scripts/jest-perf/aot/build.mjs unit
+          echo "PERF_STEP aot-unit-build $(( $(date +%s%3N) - start ))ms"
+      - name: Unit tests
+        run: |
+          start=$(date +%s%3N)
+          set +e
+          yarn test:unit --shard=${{ matrix.shard }}/10 --workerIdleMemoryLimit=2GB --forceExit --silent --coverageReporters=json --json --outputFile=tests/results/unit-test-results-${{ matrix.shard }}.json
+          status=$?
+          set -e
+          echo "PERF_STEP unit-test $(( $(date +%s%3N) - start ))ms status=$status"
+          exit $status
+        env:
+          NODE_OPTIONS: --max_old_space_size=12288
+          JEST_SKIP_UNTESTED_FILES: 1
+      - name: Untested-files side step
+        if: ${{ always() }}
+        run: |
+          start=$(date +%s%3N)
+          set +e
+          yarn jest --config jest.config.js app/util/identity/hooks/useAuthentication/useSignOut.test.ts --coverage --coverageReporters=json --coverageDirectory=./tests/coverage/side --maxWorkers=8 --silent --forceExit
+          status=$?
+          set -e
+          echo "PERF_STEP x9-side $(( $(date +%s%3N) - start ))ms status=$status"
+          exit $status
+        env:
+          NODE_OPTIONS: --max-old-space-size=12288
+      - name: Rename coverage report and extract test count for this shard
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          if [ -f ./tests/coverage/coverage-final.json ] && [ -f ./tests/coverage/side/coverage-final.json ]; then
+            node scripts/jest-perf/merge-untested.mjs ./tests/coverage/coverage-final.json ./tests/coverage/side/coverage-final.json ./tests/coverage/coverage-unit-${{ matrix.shard }}.json
+          elif [ -f ./tests/coverage/coverage-final.json ]; then
+            mv ./tests/coverage/coverage-final.json ./tests/coverage/coverage-unit-${{ matrix.shard }}.json
+          fi
+          if [ -f tests/results/unit-test-results-${{ matrix.shard }}.json ]; then
+            cp tests/results/unit-test-results-${{ matrix.shard }}.json ./tests/coverage/jest-results.json
+            count=$(jq '(.numPassedTests // 0) + (.numFailedTests // 0)' tests/results/unit-test-results-${{ matrix.shard }}.json)
+            echo "{\"count\": $count}" > ./tests/coverage/count.json
+          fi
+      - name: Upload coverage unit shard
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-unit-${{ matrix.shard }}
+          path: ./tests/coverage/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload unit results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-results-${{ matrix.shard }}
+          path: tests/results/unit-test-results-${{ matrix.shard }}.json
+          retention-days: 7
+          if-no-files-found: warn
+
+  component-view-tests:
+    name: Component view tests (${{ matrix.shard }})
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-ci-js-deps
+        with:
+          runner_provider: current
+      - name: Prepare results directory
+        run: mkdir -p tests/results
+      - name: AOT mirror build (view)
+        run: |
+          start=$(date +%s%3N)
+          node scripts/jest-perf/aot/build.mjs view
+          echo "PERF_STEP aot-view-build $(( $(date +%s%3N) - start ))ms"
+        env:
+          TEST_OS: ios
+      - name: Component view tests
+        run: |
+          start=$(date +%s%3N)
+          set +e
+          yarn test:view:ci --shard=${{ matrix.shard }}/6 --json --outputFile=tests/results/cv-test-results-${{ matrix.shard }}.json
+          status=$?
+          set -e
+          echo "PERF_STEP cv-test $(( $(date +%s%3N) - start ))ms status=$status"
+          exit $status
+        env:
+          NODE_OPTIONS: --max-old-space-size=20480
+      - name: Rename coverage report and extract test count for this shard
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          if [ -f ./tests/coverage/coverage-final.json ]; then
+            mv ./tests/coverage/coverage-final.json ./tests/coverage/coverage-cv-${{ matrix.shard }}.json
+          fi
+          if [ -f tests/results/cv-test-results-${{ matrix.shard }}.json ]; then
+            cp tests/results/cv-test-results-${{ matrix.shard }}.json ./tests/coverage/jest-results.json
+            count=$(jq '(.numPassedTests // 0) + (.numFailedTests // 0)' tests/results/cv-test-results-${{ matrix.shard }}.json)
+            echo "{\"count\": $count}" > ./tests/coverage/count.json
+          fi
+      - name: Upload coverage CV shard
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-cv-${{ matrix.shard }}
+          path: ./tests/coverage/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload CV results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cv-results-${{ matrix.shard }}
+          path: tests/results/cv-test-results-${{ matrix.shard }}.json
+          retention-days: 7
+          if-no-files-found: warn
+
+  merge-coverage:
+    name: Merge coverage
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs:
+      - unit-tests
+      - component-view-tests
+    if: ${{ always() && !cancelled() }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-ci-js-deps
+        with:
+          runner_provider: current
+      - name: Download coverage shards
+        uses: actions/download-artifact@v7
+        with:
+          pattern: coverage-*
+          path: tests/coverage/
+      - name: Aggregate test counts and gather coverage reports
+        shell: bash
+        run: |
+          unit_total=0
+          for file in ./tests/coverage/coverage-unit-*/count.json; do
+            [ -f "$file" ] || continue
+            count=$(jq '.count // 0' "$file")
+            unit_total=$((unit_total + count))
+          done
+          echo "{\"unit_test_number\": $unit_total}" > unit-test-stats.json
+          echo "Unit test count: $unit_total"
+
+          cv_total=0
+          for file in ./tests/coverage/coverage-cv-*/count.json; do
+            [ -f "$file" ] || continue
+            count=$(jq '.count // 0' "$file")
+            cv_total=$((cv_total + count))
+          done
+          echo "{\"component_view_test_number\": $cv_total}" > cv-test-stats.json
+          echo "CV test count: $cv_total"
+
+          mkdir -p tests/coverage-unit-merged
+          for file in ./tests/coverage/coverage-unit-*/coverage-unit-*.json; do
+            [ -f "$file" ] && cp "$file" ./tests/coverage-unit-merged/
+          done
+
+          mkdir -p tests/coverage-cv-merged
+          for file in ./tests/coverage/coverage-cv-*/coverage-cv-*.json; do
+            [ -f "$file" ] && cp "$file" ./tests/coverage-cv-merged/
+          done
+
+          find ./tests/coverage/coverage-* -name 'coverage-*.json' -exec mv {} ./tests/coverage/ \;
+      - name: Merge coverage
+        run: |
+          start=$(date +%s%3N)
+          set +e
+          yarn test:merge-coverage
+          status=$?
+          set -e
+          echo "PERF_STEP merge-coverage $(( $(date +%s%3N) - start ))ms status=$status"
+          exit $status
+      - run: yarn test:validate-coverage
+      - name: Upload lcov.info
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lcov.info
+          path: ./tests/merged-coverage/lcov.info
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload unit-test-stats
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-stats
+          path: unit-test-stats.json
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload cv-test-stats
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cv-test-stats
+          path: cv-test-stats.json
+          retention-days: 7
+          if-no-files-found: warn
