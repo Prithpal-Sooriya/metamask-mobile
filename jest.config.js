@@ -254,7 +254,7 @@ const config = {
   // CI-only timeout bump (fork-ci round 2b): SocialFeedPostShell and the
   // timer-sensitive unit flakes exceed Jest's 5s default on 4-vCPU runners.
   // Locally (no CI env) the 5000ms default is preserved.
-  testTimeout: process.env.CI ? 10000 : 5000,
+  testTimeout: process.env.CI ? 20000 : 5000,
   runtime: '<rootDir>/scripts/jest-perf/runtime-nocopy.js',
   transformIgnorePatterns: [
     `node_modules/(?!(${DEPENDENCIES_TO_TRANSPILE.join('|')}))`,

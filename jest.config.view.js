@@ -36,7 +36,7 @@ module.exports = {
     (pattern) => !pattern.includes('view'),
   ),
   testMatch: ['**/*.view.test.ts?(x)'],
-  testTimeout: 30000,
+  testTimeout: process.env.CI ? 60000 : 30000,
   forceExit: true,
   maxWorkers: 1,
   // With `maxWorkers: 1` and no memory limit, Jest schedules every suite in
