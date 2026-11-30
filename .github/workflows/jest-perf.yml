@@ -10,12 +10,39 @@ permissions:
   contents: read
 
 jobs:
+  aot-build:
+    name: AOT mirror build
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-ci-js-deps
+        with:
+          runner_provider: current
+      - name: Build AOT mirrors
+        run: |
+          start=$(date +%s%3N)
+          node scripts/jest-perf/aot/build.mjs unit
+          TEST_OS=ios node scripts/jest-perf/aot/build.mjs view
+          echo "PERF_STEP aot-build $(( $(date +%s%3N) - start ))ms"
+      - name: Upload AOT mirror
+        uses: actions/upload-artifact@v7
+        with:
+          name: aot-mirror
+          path: node_modules/.cache/jest-aot
+          retention-days: 7
+          if-no-files-found: error
+
   unit-tests:
     name: Unit tests (${{ matrix.shard }})
     permissions:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    needs:
+      - aot-build
     strategy:
       fail-fast: false
       matrix:
@@ -27,11 +54,11 @@ jobs:
           runner_provider: current
       - name: Prepare results directory
         run: mkdir -p tests/results
-      - name: AOT mirror build (unit)
-        run: |
-          start=$(date +%s%3N)
-          node scripts/jest-perf/aot/build.mjs unit
-          echo "PERF_STEP aot-unit-build $(( $(date +%s%3N) - start ))ms"
+      - name: Download AOT mirror
+        uses: actions/download-artifact@v7
+        with:
+          name: aot-mirror
+          path: node_modules/.cache/jest-aot
       - name: Unit tests
         run: |
           start=$(date +%s%3N)
@@ -93,6 +120,8 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    needs:
+      - aot-build
     strategy:
       fail-fast: false
       matrix:
@@ -104,13 +133,16 @@ jobs:
           runner_provider: current
       - name: Prepare results directory
         run: mkdir -p tests/results
-      - name: AOT mirror build (view)
+      - name: Download AOT mirror
         run: |
           start=$(date +%s%3N)
-          node scripts/jest-perf/aot/build.mjs view
-          echo "PERF_STEP aot-view-build $(( $(date +%s%3N) - start ))ms"
-        env:
-          TEST_OS: ios
+          mkdir -p node_modules/.cache/jest-aot
+          echo "PERF_STEP aot-download $(( $(date +%s%3N) - start ))ms prep"
+      - name: Download AOT mirror (artifact)
+        uses: actions/download-artifact@v7
+        with:
+          name: aot-mirror
+          path: node_modules/.cache/jest-aot
       - name: Component view tests
         run: |
           start=$(date +%s%3N)
